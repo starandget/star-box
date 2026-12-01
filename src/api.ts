@@ -177,6 +177,57 @@ export const api = {
   openSystemPane: (pane: string) =>
     invoke<void>("open_system_pane", { pane }),
 
+  listGoogleAccounts: () =>
+    invoke<import("./types").GoogleAccountView[]>("list_google_accounts"),
+  saveGoogleAccount: (input: import("./types").SaveGoogleAccountInput) =>
+    invoke<import("./types").GoogleAccountView>("save_google_account", { input }),
+  deleteGoogleAccount: (id: string) =>
+    invoke<void>("delete_google_account", { id }),
+  scanChromeProfiles: () =>
+    invoke<import("./types").ChromeProfileInfo[]>("scan_chrome_profiles"),
+  openInChromeProfile: (profileDir: string, url: string) =>
+    invoke<void>("open_in_chrome_profile", { profileDir, url }),
+  getTotpCodes: () =>
+    invoke<import("./types").TotpCodeView[]>("get_totp_codes"),
+  testGmailImap: (params: {
+    accountId?: string | null;
+    email?: string | null;
+    appPassword?: string | null;
+  }) =>
+    invoke<import("./types").ImapTestResult>("test_gmail_imap", {
+      accountId: params.accountId ?? null,
+      email: params.email ?? null,
+      appPassword: params.appPassword ?? null,
+    }),
+  fetchGmailInbox: (limitPerAccount?: number) =>
+    invoke<import("./types").GmailFetchResult>("fetch_gmail_inbox", {
+      limitPerAccount: limitPerAccount ?? null,
+    }),
+  testCalendarIcs: (params: {
+    accountId?: string | null;
+    icsUrl?: string | null;
+  }) =>
+    invoke<import("./types").CalendarTestResult>("test_calendar_ics", {
+      accountId: params.accountId ?? null,
+      icsUrl: params.icsUrl ?? null,
+    }),
+  fetchGoogleCalendars: (daysAhead?: number) =>
+    invoke<import("./types").CalendarFetchResult>("fetch_google_calendars", {
+      daysAhead: daysAhead ?? null,
+    }),
+  scanGoogleDrives: () =>
+    invoke<import("./types").LocalGoogleDrive[]>("scan_google_drives"),
+  syncProfileGoogleDrive: (
+    myDrivePath: string,
+    direction: "push" | "pull",
+    profile?: StarBoxProfile
+  ) =>
+    invoke<StarBoxProfile>("sync_profile_google_drive", {
+      myDrivePath,
+      direction,
+      profile: profile ?? null,
+    }),
+
   openExternal: async (url: string) => {
     try {
       await openUrl(url);

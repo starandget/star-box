@@ -1,6 +1,7 @@
 pub mod catalog;
 pub mod dock;
 pub mod env;
+pub mod google;
 pub mod installer;
 pub mod lan_server;
 pub mod profile;

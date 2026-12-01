@@ -30,6 +30,7 @@ const TAB_LABELS: Record<NavTab, string> = {
   discover: "发现应用",
   apps: "已装应用",
   dock: "Dock 整理",
+  google_accounts: "Google 账号",
   tweaks: "快捷调优",
   theme: "主题",
   settings: "偏好设置",
@@ -167,7 +168,7 @@ export function StatusBar({
         )}
 
         <span className="font-mono text-[10.5px] opacity-80">
-          v{updateInfo?.current_version || "0.0.7"}
+          v{updateInfo?.current_version || "0.0.8"}
         </span>
       </div>
     </footer>

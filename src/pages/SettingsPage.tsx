@@ -11,6 +11,7 @@ import {
   ExternalLink,
   FileDown,
   FileUp,
+  HardDrive,
   Layers,
   Moon,
   Power,
@@ -34,6 +35,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import type {
   EnvStatus,
+  LocalGoogleDrive,
   SelfUpdateProgressEvent,
   StarBoxProfile,
   ThemeMode,
@@ -152,9 +154,11 @@ export function SettingsPage({
   const [autostart, setAutostart] = useState(false);
   const [autostartBusy, setAutostartBusy] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [googleDrives, setGoogleDrives] = useState<LocalGoogleDrive[]>([]);
 
   useEffect(() => {
     api.getAutostartEnabled().then(setAutostart).catch(() => {});
+    api.scanGoogleDrives().then(setGoogleDrives).catch(() => {});
   }, []);
 
   const handleToggleAutostart = async () => {
@@ -229,6 +233,35 @@ export function SettingsPage({
           direction === "push"
             ? "已将当前软件清单上传至 iCloud Drive！"
             : `已从 iCloud Drive 恢复软件清单（共 ${next.apps.length} 项）！`,
+      });
+    } catch (e) {
+      setNotice({ type: "destructive", text: String(e) });
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
+  const handleGoogleDriveSync = async (
+    drive: LocalGoogleDrive,
+    direction: "push" | "pull"
+  ) => {
+    setSyncBusy(true);
+    setNotice(null);
+    try {
+      const next = await api.syncProfileGoogleDrive(
+        drive.my_drive_path,
+        direction,
+        direction === "push" && profile ? profile : undefined
+      );
+      onProfileUpdated(next);
+      const refreshed = await api.scanGoogleDrives().catch(() => googleDrives);
+      setGoogleDrives(refreshed);
+      setNotice({
+        type: "success",
+        text:
+          direction === "push"
+            ? `已将软件清单上传至 ${drive.email} 的 Google Drive！`
+            : `已从 ${drive.email} 的 Google Drive 恢复清单（共 ${next.apps.length} 项）！`,
       });
     } catch (e) {
       setNotice({ type: "destructive", text: String(e) });
@@ -366,7 +399,7 @@ export function SettingsPage({
                       <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
                         <span>Star Box 当前版本</span>
                         <Badge variant="secondary" className="font-mono">
-                          v{updateInfo?.current_version || "0.0.7"}
+                          v{updateInfo?.current_version || "0.0.8"}
                         </Badge>
                         {updateInfo?.has_update && (
                           <Badge variant="info">
@@ -646,6 +679,66 @@ export function SettingsPage({
                       上传到 iCloud
                     </Button>
                   </div>
+                </div>
+
+                {/* Google Drive 本机挂载同步 */}
+                <div className="space-y-3 rounded-lg border border-border bg-muted/40 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2 text-sm font-medium">
+                        <HardDrive className="h-4 w-4 text-primary" />
+                        <span>Google Drive 本机同步</span>
+                        <Badge
+                          variant={
+                            googleDrives.length > 0 ? "success" : "secondary"
+                          }
+                        >
+                          {googleDrives.length > 0
+                            ? `已检测到 ${googleDrives.length} 个挂载目录`
+                            : "未检测到 Google Drive 挂载"}
+                        </Badge>
+                      </div>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        通过本机 Google Drive 桌面端目录（~/Library/CloudStorage/GoogleDrive-*）同步软件清单，不含敏感账号密钥
+                      </p>
+                    </div>
+                  </div>
+                  {googleDrives.map((drive) => (
+                    <div
+                      key={drive.my_drive_path}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2.5"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-medium text-foreground">
+                          {drive.email}
+                        </div>
+                        <div className="truncate text-[11px] text-muted-foreground">
+                          {drive.starbox_profile_exists
+                            ? "云端已有 StarBox/profile.json"
+                            : "尚无 StarBox 备份"}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={!drive.starbox_profile_exists || syncBusy}
+                          onClick={() => handleGoogleDriveSync(drive, "pull")}
+                        >
+                          <CloudDownload className="h-3.5 w-3.5" />
+                          拉取
+                        </Button>
+                        <Button
+                          size="sm"
+                          disabled={syncBusy || !profile}
+                          onClick={() => handleGoogleDriveSync(drive, "push")}
+                        >
+                          <CloudUpload className="h-3.5 w-3.5" />
+                          上传
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>

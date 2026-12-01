@@ -1,7 +1,7 @@
 mod commands;
 mod models;
 
-use commands::{catalog, dock, env, installer, lan_server, profile, proxy, tweaks};
+use commands::{catalog, dock, env, google, installer, lan_server, profile, proxy, tweaks};
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -55,7 +55,7 @@ fn quit_app(app: tauri::AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
@@ -155,7 +155,28 @@ pub fn run() {
             tweaks::get_mac_tweaks,
             tweaks::set_mac_tweak,
             tweaks::open_system_pane,
+            google::list_google_accounts,
+            google::save_google_account,
+            google::delete_google_account,
+            google::scan_chrome_profiles,
+            google::open_in_chrome_profile,
+            google::get_totp_codes,
+            google::test_gmail_imap,
+            google::fetch_gmail_inbox,
+            google::test_calendar_ics,
+            google::fetch_google_calendars,
+            google::scan_google_drives,
+            google::sync_profile_google_drive,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Star Box");
+        .build(tauri::generate_context!())
+        .expect("error while building Star Box");
+
+    app.run(|app_handle, event| {
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Reopen { .. } = event {
+            show_main_window(app_handle);
+        }
+        #[cfg(not(target_os = "macos"))]
+        let _ = (&app_handle, &event);
+    });
 }

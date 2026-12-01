@@ -616,7 +616,7 @@
       <section class="hero">
         <div class="glow"></div>
         <div class="container">
-          <div class="badge" id="hero-badge">✦ 最新正式版 v0.0.7 · Tauri v2 + React 19 + shadcn/ui + Rust</div>
+          <div class="badge" id="hero-badge">✦ 最新正式版 v0.0.8 · Tauri v2 + React 19 + shadcn/ui + Rust</div>
           <h1>
             不用敲一行命令，<br />
             <span class="gradient-text">优雅掌控你的 Mac 软件、Dock 与系统设置</span>
@@ -692,7 +692,7 @@
                       9 大统一分类 · 局域网加速中 (192.168.1.105:1082 · 42 ms)
                     </div>
                   </div>
-                  <span class="pill blue">Brew 就绪 · arm64 · v0.0.7</span>
+                  <span class="pill blue">Brew 就绪 · arm64 · v0.0.8</span>
                 </div>
                 <div class="mock-grid">
                   <div class="mock-card">
@@ -797,7 +797,7 @@
                   原生适配搭载 Apple M 系列芯片的 MacBook Air、MacBook Pro、Mac mini、iMac 与 Mac Studio。
                 </p>
                 <div class="dl-meta">
-                  <span id="card-ver-arm64">版本：v0.0.7</span>
+                  <span id="card-ver-arm64">版本：v0.0.8</span>
                   <span>·</span>
                   <span>系统要求：macOS 12.0+</span>
                   <span>·</span>
@@ -826,7 +826,7 @@
                   适配 2020 年及更早搭载 Intel 处理器的 Mac 设备。
                 </p>
                 <div class="dl-meta">
-                  <span id="card-ver-x64">版本：v0.0.7</span>
+                  <span id="card-ver-x64">版本：v0.0.8</span>
                   <span>·</span>
                   <span>系统要求：macOS 12.0+</span>
                   <span>·</span>
@@ -868,8 +868,33 @@
             <div class="release-card">
               <div class="release-head">
                 <div class="release-tag">
+                  <span>v0.0.8</span>
+                  <span class="pill blue">最新正式版 · Google 账号中心 &amp; Dock 唤起修复</span>
+                </div>
+                <span class="release-date">2026-12-01 · <a href="https://github.com/starandget/star-box/releases/tag/v0.0.8" target="_blank" rel="noreferrer" style="text-decoration: underline">查看 GitHub Release ↗</a></span>
+              </div>
+              <div class="release-cols">
+                <div class="release-group">
+                  <h4>🔐 Google 账号中心</h4>
+                  <ul>
+                    <li>新增「Google 账号中心」：支持自动扫描本机 Chrome 个人资料一键导入与隔离窗口直达、本地 AES-256-GCM + macOS 钥匙串托管 2FA 动态验证码。</li>
+                    <li>支持免审核只读 Gmail IMAP 聚合收件箱与验证码自动提取、Google Calendar 私有 <code>.ics</code> 多账号日程汇总，以及本机 Google Drive 目录配置同步（全链路自动复用下载加速代理）。</li>
+                  </ul>
+                </div>
+                <div class="release-group">
+                  <h4>🐛 窗口交互修复</h4>
+                  <ul>
+                    <li>修复点击窗口左上角关闭按钮隐藏至后台后，点击 macOS Dock 图标无法重新唤起 Star Box 主窗口的问题。</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="release-card">
+              <div class="release-head">
+                <div class="release-tag">
                   <span>v0.0.7</span>
-                  <span class="pill blue">最新正式版 · 托盘点击直达主界面 & 精简世界时钟</span>
+                  <span class="pill">托盘点击直达主界面 & 精简世界时钟</span>
                 </div>
                 <span class="release-date">2026-11-26 · <a href="https://github.com/starandget/star-box/releases/tag/v0.0.7" target="_blank" rel="noreferrer" style="text-decoration: underline">查看 GitHub Release ↗</a></span>
               </div>
@@ -1130,7 +1155,7 @@
           const res = await fetch("https://api.github.com/repos/starandget/star-box/releases/latest");
           if (!res.ok) return;
           const data = await res.json();
-          const tag = data.tag_name || "v0.0.7";
+          const tag = data.tag_name || "v0.0.8";
           const badge = document.getElementById("hero-badge");
           if (badge) {
             badge.textContent = `✦ 最新正式版 ${tag} · Tauri v2 + React 19 + shadcn/ui + Rust`;

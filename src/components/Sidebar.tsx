@@ -4,6 +4,7 @@ import {
   Compass,
   Cpu,
   Download,
+  KeyRound,
   LayoutGrid,
   Moon,
   Package,
@@ -51,6 +52,8 @@ interface SidebarProps {
   activeTaskCount: number;
   installedCount: number;
   totalAppsCount: number;
+  googleAccountCount?: number;
+  googleUnreadCount?: number;
   theme: ThemeMode;
   onChangeTheme: (theme: ThemeMode) => void;
 }
@@ -91,6 +94,11 @@ const NAV_GROUPS: NavGroupConfig[] = [
     items: [{ id: "dock", label: "Dock 整理", icon: LayoutGrid }],
   },
   {
+    id: "accounts",
+    label: "账号",
+    items: [{ id: "google_accounts", label: "Google 账号", icon: KeyRound }],
+  },
+  {
     id: "system",
     label: "系统",
     items: [
@@ -111,6 +119,8 @@ export function Sidebar({
   onSelfUpdate,
   activeTaskCount,
   installedCount,
+  googleAccountCount = 0,
+  googleUnreadCount = 0,
   theme,
   onChangeTheme,
 }: SidebarProps) {
@@ -170,6 +180,12 @@ export function Sidebar({
                         {item.id === "apps" && installedCount > 0 && (
                           <SidebarMenuBadge>{installedCount}</SidebarMenuBadge>
                         )}
+                        {item.id === "google_accounts" &&
+                          (googleUnreadCount > 0 ? (
+                            <Badge variant="info">{googleUnreadCount}</Badge>
+                          ) : googleAccountCount > 0 ? (
+                            <SidebarMenuBadge>{googleAccountCount}</SidebarMenuBadge>
+                          ) : null)}
                         {item.id === "queue" && activeTaskCount > 0 && (
                           <Badge variant="info">{activeTaskCount}</Badge>
                         )}

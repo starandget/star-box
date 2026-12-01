@@ -190,6 +190,7 @@ export type NavTab =
   | "discover"
   | "apps"
   | "dock"
+  | "google_accounts"
   | "tweaks"
   | "theme"
   | "settings"
@@ -259,4 +260,152 @@ export interface LanServerStatus {
   request_count: number;
   recent_logs: LanServerLogEntry[];
   notes: LanNoteItem[];
+}
+
+export interface GoogleQuickLink {
+  id: string;
+  label: string;
+  url: string;
+}
+
+export interface GoogleAccountView {
+  id: string;
+  email: string;
+  label: string;
+  tags: string[];
+  color: string;
+  chrome_profile_dir: string | null;
+  chrome_profile_name: string | null;
+  avatar_data_url: string | null;
+  recovery_email: string | null;
+  subscription_note: string | null;
+  notes: string | null;
+  custom_links: GoogleQuickLink[];
+  has_totp: boolean;
+  has_imap_password: boolean;
+  has_calendar_ics: boolean;
+  drive_local_path: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SaveGoogleAccountInput {
+  id?: string | null;
+  email: string;
+  label: string;
+  tags: string[];
+  color: string;
+  chrome_profile_dir?: string | null;
+  chrome_profile_name?: string | null;
+  avatar_data_url?: string | null;
+  recovery_email?: string | null;
+  subscription_note?: string | null;
+  notes?: string | null;
+  custom_links: GoogleQuickLink[];
+  totp_input?: string | null;
+  clear_totp?: boolean;
+  imap_app_password?: string | null;
+  clear_imap_app_password?: boolean;
+  calendar_ics_url?: string | null;
+  clear_calendar_ics_url?: boolean;
+}
+
+export interface ChromeProfileInfo {
+  profile_dir: string;
+  name: string;
+  gaia_name: string | null;
+  email: string | null;
+  avatar_data_url: string | null;
+  is_using_default_name: boolean;
+}
+
+export interface TotpCodeView {
+  account_id: string;
+  code: string;
+  remaining_seconds: number;
+  period: number;
+}
+
+export interface MailSummary {
+  account_id: string;
+  account_email: string;
+  account_label: string;
+  account_color: string;
+  chrome_profile_dir: string | null;
+  uid: number;
+  from: string;
+  subject: string;
+  date_iso: string;
+  unread: boolean;
+  snippet: string;
+  extracted_code: string | null;
+}
+
+export interface AccountInboxStatus {
+  account_id: string;
+  email: string;
+  label: string;
+  unread_count: number;
+  total_messages: number;
+  error: string | null;
+  fetched_at: string;
+}
+
+export interface GmailFetchResult {
+  statuses: AccountInboxStatus[];
+  messages: MailSummary[];
+  verification_codes: MailSummary[];
+  proxy_used: string;
+}
+
+export interface ImapTestResult {
+  ok: boolean;
+  unread_count: number;
+  total_messages: number;
+  proxy_used: string;
+  error: string | null;
+}
+
+export interface CalendarEventItem {
+  account_id: string;
+  account_email: string;
+  account_label: string;
+  account_color: string;
+  chrome_profile_dir: string | null;
+  uid: string;
+  title: string;
+  start_iso: string;
+  end_iso: string | null;
+  all_day: boolean;
+  location: string | null;
+}
+
+export interface CalendarAccountStatus {
+  account_id: string;
+  email: string;
+  label: string;
+  event_count: number;
+  error: string | null;
+  fetched_at: string;
+}
+
+export interface CalendarFetchResult {
+  statuses: CalendarAccountStatus[];
+  events: CalendarEventItem[];
+  proxy_used: string;
+}
+
+export interface CalendarTestResult {
+  ok: boolean;
+  event_count: number;
+  proxy_used: string;
+  error: string | null;
+}
+
+export interface LocalGoogleDrive {
+  email: string;
+  mount_path: string;
+  my_drive_path: string;
+  starbox_profile_exists: boolean;
+  starbox_profile_updated_at: string | null;
 }

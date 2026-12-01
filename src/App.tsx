@@ -10,6 +10,7 @@ import { isAppInList } from "./lib/appMatch";
 import { DockPage } from "./pages/DockPage";
 import { DiscoverPage, type DiscoverMode } from "./pages/DiscoverPage";
 import { EnvPrepPage } from "./pages/EnvPrepPage";
+import { GoogleAccountsPage } from "./pages/GoogleAccountsPage";
 import { LanServerPage } from "./pages/LanServerPage";
 import { MyAppsPage } from "./pages/MyAppsPage";
 import { ProxyPage } from "./pages/ProxyPage";
@@ -75,6 +76,8 @@ export default function App() {
   const [discoverMode, setDiscoverMode] = useState<DiscoverMode>("cn");
   const [rightPanel, setRightPanel] = useState<RightPanelId>(null);
   const [toast, setToast] = useState<ToastNotice | null>(null);
+  const [googleAccountCount, setGoogleAccountCount] = useState(0);
+  const [googleUnreadCount, setGoogleUnreadCount] = useState(0);
 
   const profileRef = useRef<StarBoxProfile | null>(null);
   profileRef.current = profile;
@@ -165,6 +168,10 @@ export default function App() {
     (async () => {
       await refreshEnv();
       checkUpdate();
+      api
+        .listGoogleAccounts()
+        .then((accs) => setGoogleAccountCount(accs.length))
+        .catch(() => {});
       try {
         const p = await api.loadProfile();
         setProfile(p);
@@ -673,6 +680,8 @@ export default function App() {
           activeTaskCount={activeTaskCount}
           installedCount={installedCount}
           totalAppsCount={installableCount}
+          googleAccountCount={googleAccountCount}
+          googleUnreadCount={googleUnreadCount}
           theme={theme}
           onChangeTheme={setTheme}
         />
@@ -775,6 +784,23 @@ export default function App() {
             apps={profile?.apps || []}
             dockSystemApps={profile?.dock_system_apps || []}
             installedMap={installedMap}
+          />
+        )}
+
+        {activeTab === "google_accounts" && (
+          <GoogleAccountsPage
+            proxyConfig={proxyConfig}
+            profile={profile}
+            onProfileUpdated={(next) => {
+              setProfile(next);
+              refreshScan(next.apps);
+            }}
+            onGoProxy={() => setActiveTab("proxy")}
+            showToast={showToast}
+            onSummaryChange={(accCount, unreadCount) => {
+              setGoogleAccountCount(accCount);
+              setGoogleUnreadCount(unreadCount);
+            }}
           />
         )}
 

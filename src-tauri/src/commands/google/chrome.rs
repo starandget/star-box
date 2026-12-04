@@ -27,16 +27,12 @@ fn is_safe_profile_dir(dir: &str) -> bool {
         && !trimmed.contains("..")
 }
 
-fn read_avatar_data_url(chrome_dir: &Path, profile_dir: &str, file_name: &str) -> Option<String> {
-    if file_name.trim().is_empty() || file_name.contains('/') || file_name.contains("..") {
+fn read_image_as_data_url(path: &Path) -> Option<String> {
+    let meta = std::fs::metadata(path).ok()?;
+    if !meta.is_file() || meta.len() == 0 || meta.len() > 2 * 1024 * 1024 {
         return None;
     }
-    let path = chrome_dir.join(profile_dir).join(file_name);
-    let meta = std::fs::metadata(&path).ok()?;
-    if !meta.is_file() || meta.len() == 0 || meta.len() > 512 * 1024 {
-        return None;
-    }
-    let bytes = std::fs::read(&path).ok()?;
+    let bytes = std::fs::read(path).ok()?;
     let mime = if bytes.starts_with(&[0x89, 0x50, 0x4E, 0x47]) {
         "image/png"
     } else if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
@@ -47,6 +43,54 @@ fn read_avatar_data_url(chrome_dir: &Path, profile_dir: &str, file_name: &str) -
         "image/png"
     };
     Some(format!("data:{mime};base64,{}", BASE64.encode(bytes)))
+}
+
+fn read_avatar_data_url(chrome_dir: &Path, profile_dir: &str, file_name: &str) -> Option<String> {
+    if file_name.trim().is_empty() || file_name.contains('/') || file_name.contains("..") {
+        return None;
+    }
+    let path = chrome_dir.join(profile_dir).join(file_name);
+    read_image_as_data_url(&path)
+}
+
+fn builtin_chrome_avatar_file(avatar_icon: &str) -> Option<&'static str> {
+    let idx: usize = avatar_icon
+        .trim()
+        .strip_prefix("chrome://theme/IDR_PROFILE_AVATAR_")?
+        .parse()
+        .ok()?;
+    match idx {
+        27 => Some("avatar_origami_cat.png"),
+        28 => Some("avatar_origami_corgi.png"),
+        29 => Some("avatar_origami_dragon.png"),
+        30 => Some("avatar_origami_elephant.png"),
+        31 => Some("avatar_origami_fox.png"),
+        32 => Some("avatar_origami_monkey.png"),
+        33 => Some("avatar_origami_panda.png"),
+        34 => Some("avatar_origami_penguin.png"),
+        35 => Some("avatar_origami_pinkbutterfly.png"),
+        36 => Some("avatar_origami_rabbit.png"),
+        37 => Some("avatar_origami_unicorn.png"),
+        38 => Some("avatar_illustration_basketball.png"),
+        39 => Some("avatar_illustration_bike.png"),
+        40 => Some("avatar_illustration_bird.png"),
+        41 => Some("avatar_illustration_cheese.png"),
+        42 => Some("avatar_illustration_football.png"),
+        43 => Some("avatar_illustration_ramen.png"),
+        44 => Some("avatar_illustration_sunglasses.png"),
+        45 => Some("avatar_illustration_sushi.png"),
+        46 => Some("avatar_illustration_tamagotchi.png"),
+        47 => Some("avatar_illustration_vinyl.png"),
+        48 => Some("avatar_abstract_avocado.png"),
+        49 => Some("avatar_abstract_cappuccino.png"),
+        50 => Some("avatar_abstract_icecream.png"),
+        51 => Some("avatar_abstract_icewater.png"),
+        52 => Some("avatar_abstract_melon.png"),
+        53 => Some("avatar_abstract_onigiri.png"),
+        54 => Some("avatar_abstract_pizza.png"),
+        55 => Some("avatar_abstract_sandwich.png"),
+        _ => None,
+    }
 }
 
 fn opt_non_empty(v: Option<&Value>) -> Option<String> {
@@ -90,10 +134,25 @@ pub fn scan_chrome_profiles_impl() -> Result<Vec<ChromeProfileInfo>, String> {
             .get("is_using_default_name")
             .and_then(|v| v.as_bool())
             .unwrap_or(false);
+        let use_gaia_picture = obj.get("use_gaia_picture").and_then(|v| v.as_bool());
+        let avatar_icon = opt_non_empty(obj.get("avatar_icon"));
 
-        let avatar_file = opt_non_empty(obj.get("gaia_picture_file_name"))
-            .unwrap_or_else(|| "Google Profile Picture.png".to_string());
-        let avatar_data_url = read_avatar_data_url(&chrome_dir, dir_name, &avatar_file);
+        let gaia_avatar = || {
+            let avatar_file = opt_non_empty(obj.get("gaia_picture_file_name"))
+                .unwrap_or_else(|| "Google Profile Picture.png".to_string());
+            read_avatar_data_url(&chrome_dir, dir_name, &avatar_file)
+        };
+        let builtin_avatar = || {
+            let icon = avatar_icon.as_deref()?;
+            let file = builtin_chrome_avatar_file(icon)?;
+            read_image_as_data_url(&chrome_dir.join("Avatars").join(file))
+        };
+
+        let avatar_data_url = if use_gaia_picture == Some(false) {
+            builtin_avatar()
+        } else {
+            gaia_avatar().or_else(builtin_avatar)
+        };
 
         profiles.push(ChromeProfileInfo {
             profile_dir: dir_name.clone(),

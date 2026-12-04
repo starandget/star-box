@@ -13,14 +13,20 @@ use chrome::{open_in_chrome_profile_impl, scan_chrome_profiles_impl, ChromeProfi
 use drive::{scan_google_drives_impl, sync_profile_google_drive_impl, LocalGoogleDrive};
 use imap::{fetch_gmail_inbox_impl, test_gmail_imap_impl, GmailFetchResult, ImapTestResult};
 use storage::{
-    delete_google_account_impl, list_google_accounts_impl, save_google_account_impl,
-    GoogleAccountView, SaveGoogleAccountInput,
+    delete_google_account_impl, list_google_accounts_impl, reorder_google_accounts_impl,
+    save_google_account_impl, sync_google_accounts_from_chrome_impl, GoogleAccountView,
+    SaveGoogleAccountInput,
 };
 use totp::{get_totp_codes_impl, TotpCodeView};
 
 #[tauri::command]
 pub async fn list_google_accounts() -> Result<Vec<GoogleAccountView>, String> {
     list_google_accounts_impl()
+}
+
+#[tauri::command]
+pub async fn sync_google_accounts_from_chrome() -> Result<Vec<GoogleAccountView>, String> {
+    sync_google_accounts_from_chrome_impl()
 }
 
 #[tauri::command]
@@ -33,6 +39,13 @@ pub async fn save_google_account(
 #[tauri::command]
 pub async fn delete_google_account(id: String) -> Result<(), String> {
     delete_google_account_impl(&id)
+}
+
+#[tauri::command]
+pub async fn reorder_google_accounts(
+    ordered_ids: Vec<String>,
+) -> Result<Vec<GoogleAccountView>, String> {
+    reorder_google_accounts_impl(ordered_ids)
 }
 
 #[tauri::command]

@@ -1,4 +1,5 @@
 use crate::commands::env::home_dir;
+use crate::commands::google::chrome::scan_chrome_profiles_impl;
 use crate::commands::google::drive::find_drive_mount_for_email;
 use crate::commands::google::totp::parse_totp_input;
 use chrono::Utc;
@@ -355,6 +356,83 @@ pub fn list_google_accounts_impl() -> Result<Vec<GoogleAccountView>, String> {
         .collect())
 }
 
+pub fn sync_google_accounts_from_chrome_impl() -> Result<Vec<GoogleAccountView>, String> {
+    let chrome_profiles = scan_chrome_profiles_impl()?;
+    let mut accounts = load_accounts()?;
+    let now = Utc::now().to_rfc3339();
+    let mut any_changed = false;
+
+    for rec in &mut accounts {
+        let matched = chrome_profiles
+            .iter()
+            .find(|cp| rec.chrome_profile_dir.as_deref() == Some(cp.profile_dir.as_str()))
+            .or_else(|| {
+                if rec.chrome_profile_dir.is_none() {
+                    chrome_profiles.iter().find(|cp| {
+                        cp.email
+                            .as_deref()
+                            .map(|e| e.eq_ignore_ascii_case(&rec.email))
+                            .unwrap_or(false)
+                    })
+                } else {
+                    None
+                }
+            });
+
+        let Some(cp) = matched else {
+            continue;
+        };
+
+        let old_profile_name = rec.chrome_profile_name.clone();
+        let mut changed = false;
+
+        if rec.chrome_profile_dir.as_deref() != Some(cp.profile_dir.as_str()) {
+            rec.chrome_profile_dir = Some(cp.profile_dir.clone());
+            changed = true;
+        }
+        if rec.chrome_profile_name.as_deref() != Some(cp.name.as_str()) {
+            rec.chrome_profile_name = Some(cp.name.clone());
+            changed = true;
+        }
+        if rec.avatar_data_url != cp.avatar_data_url {
+            rec.avatar_data_url = cp.avatar_data_url.clone();
+            changed = true;
+        }
+
+        if old_profile_name.as_deref() == Some(rec.label.as_str()) && rec.label != cp.name {
+            rec.label = cp.name.clone();
+            changed = true;
+        } else if let Some(ref g) = cp.gaia_name {
+            let email_prefix = rec.email.split('@').next().unwrap_or("");
+            if (rec.label.trim().is_empty() || rec.label.eq_ignore_ascii_case(email_prefix))
+                && rec.label != *g
+            {
+                rec.label = g.clone();
+                changed = true;
+            }
+        }
+
+        if changed {
+            rec.updated_at = now.clone();
+            any_changed = true;
+        }
+    }
+
+    if any_changed {
+        save_accounts(&accounts)?;
+    }
+
+    let secrets = if secrets_path().exists() {
+        load_secrets()?
+    } else {
+        HashMap::new()
+    };
+    Ok(accounts
+        .iter()
+        .map(|rec| to_account_view(rec, secrets.get(&rec.id)))
+        .collect())
+}
+
 fn normalize_opt_string(v: Option<String>) -> Option<String> {
     v.and_then(|s| {
         let trimmed = s.trim().to_string();
@@ -542,6 +620,38 @@ pub fn delete_google_account_impl(id: &str) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+pub fn reorder_google_accounts_impl(
+    ordered_ids: Vec<String>,
+) -> Result<Vec<GoogleAccountView>, String> {
+    let accounts = load_accounts()?;
+    let mut by_id: HashMap<String, GoogleAccountRecord> =
+        accounts.iter().cloned().map(|a| (a.id.clone(), a)).collect();
+
+    let mut reordered = Vec::with_capacity(accounts.len());
+    for id in ordered_ids {
+        if let Some(rec) = by_id.remove(&id) {
+            reordered.push(rec);
+        }
+    }
+    for acc in accounts {
+        if let Some(rec) = by_id.remove(&acc.id) {
+            reordered.push(rec);
+        }
+    }
+
+    save_accounts(&reordered)?;
+
+    let secrets = if secrets_path().exists() {
+        load_secrets()?
+    } else {
+        HashMap::new()
+    };
+    Ok(reordered
+        .iter()
+        .map(|rec| to_account_view(rec, secrets.get(&rec.id)))
+        .collect())
 }
 
 #[cfg(test)]

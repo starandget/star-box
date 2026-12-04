@@ -26,7 +26,6 @@ const TAB_LABELS: Record<NavTab, string> = {
   env: "本机环境",
   proxy: "下载加速",
   lan_server: "文件共享",
-  starter: "新机启航",
   discover: "发现应用",
   apps: "已装应用",
   dock: "Dock 整理",

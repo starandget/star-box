@@ -28,17 +28,21 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { isAppInList } from "@/lib/appMatch";
+import { STAR_VAULT_APPS } from "@/lib/starVault";
 import { cn } from "@/lib/utils";
+import { StarterPackPage } from "./StarterPackPage";
 import type {
   AppItem,
   CatalogEntry,
+  EnvStatus,
   FeaturedApp,
   FeaturedCatalog,
   GitHubReleaseInfo,
   InstalledInfo,
+  InstallTask,
 } from "@/types";
 
-export type DiscoverMode = "cn" | "global" | "brew" | "github";
+export type DiscoverMode = "starter" | "cn" | "global" | "brew" | "github";
 
 interface DiscoverPageProps {
   mode: DiscoverMode;
@@ -46,10 +50,13 @@ interface DiscoverPageProps {
   groups: string[];
   existingApps: AppItem[];
   scanVersion: number;
+  env: EnvStatus | null;
+  tasks: InstallTask[];
   onAddToList: (item: AppItem) => void;
   onAddAppsBatch: (items: AppItem[]) => void;
   onInstallApps: (items: AppItem[]) => void;
   onDirectInstall: (item: AppItem) => void;
+  onGoEnv: () => void;
 }
 
 function toAppItemFromFeatured(f: FeaturedApp, fallbackGroup: string): AppItem {
@@ -74,8 +81,13 @@ export function DiscoverPage({
   groups,
   existingApps,
   scanVersion,
+  env,
+  tasks,
   onAddToList,
+  onAddAppsBatch,
+  onInstallApps,
   onDirectInstall,
+  onGoEnv,
 }: DiscoverPageProps) {
   const featuredCatalog = bundledFeatured as FeaturedCatalog;
   const [featuredQuery, setFeaturedQuery] = useState("");
@@ -239,6 +251,7 @@ export function DiscoverPage({
           <div className="inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5">
             {(
               [
+                ["starter", `新机启航 (${STAR_VAULT_APPS.length})`],
                 ["cn", `银河系 (${regionCounts.cn})`],
                 ["global", `河外星系 (${regionCounts.global})`],
                 ["brew", "Homebrew"],
@@ -267,6 +280,18 @@ export function DiscoverPage({
 
       {/* Main Scroll Canvas (no box-in-box!) */}
       <div className="flex-1 overflow-y-auto px-6 py-5">
+        {mode === "starter" && (
+          <StarterPackPage
+            embedded
+            env={env}
+            tasks={tasks}
+            scanVersion={scanVersion}
+            onInstallApps={onInstallApps}
+            onAddAppsBatch={onAddAppsBatch}
+            onGoEnv={onGoEnv}
+          />
+        )}
+
         {isRegionMode && (
           <div className="mx-auto max-w-6xl space-y-7">
             {/* Compact Region Header with Centered Search */}

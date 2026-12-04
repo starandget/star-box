@@ -179,6 +179,14 @@ export const api = {
 
   listGoogleAccounts: () =>
     invoke<import("./types").GoogleAccountView[]>("list_google_accounts"),
+  syncGoogleAccountsFromChrome: () =>
+    invoke<import("./types").GoogleAccountView[]>(
+      "sync_google_accounts_from_chrome"
+    ),
+  reorderGoogleAccounts: (orderedIds: string[]) =>
+    invoke<import("./types").GoogleAccountView[]>("reorder_google_accounts", {
+      orderedIds,
+    }),
   saveGoogleAccount: (input: import("./types").SaveGoogleAccountInput) =>
     invoke<import("./types").GoogleAccountView>("save_google_account", { input }),
   deleteGoogleAccount: (id: string) =>

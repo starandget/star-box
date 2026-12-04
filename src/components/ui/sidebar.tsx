@@ -8,7 +8,7 @@ export function SidebarGroup({
   return (
     <div
       data-slot="sidebar-group"
-      className={cn("relative flex w-full min-w-0 flex-col px-2.5 py-1.5", className)}
+      className={cn("relative flex w-full min-w-0 flex-col px-3 py-1", className)}
       {...props}
     />
   );
@@ -23,7 +23,7 @@ export function SidebarGroupLabel({
     <div
       data-slot="sidebar-group-label"
       className={cn(
-        "flex h-6 shrink-0 items-center px-2 text-[11px] font-medium tracking-wide text-sidebar-foreground/55 select-none",
+        "flex h-6 shrink-0 items-center px-2.5 text-[11px] font-medium tracking-wide text-sidebar-foreground/45 select-none",
         className
       )}
       {...props}
@@ -40,10 +40,7 @@ export function SidebarGroupContent({
   return (
     <div
       data-slot="sidebar-group-content"
-      className={cn(
-        "mt-1 w-full rounded-xl border border-sidebar-border/75 bg-card/65 p-1 text-sm shadow-2xs",
-        className
-      )}
+      className={cn("mt-0.5 w-full text-sm", className)}
       {...props}
     />
   );
@@ -91,10 +88,10 @@ export function SidebarMenuButton({
       data-slot="sidebar-menu-button"
       data-active={isActive}
       className={cn(
-        "relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-all outline-none cursor-pointer",
+        "relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors outline-none cursor-pointer",
         isActive
-          ? "bg-primary/12 text-primary font-semibold before:absolute before:top-1.5 before:bottom-1.5 before:left-0 before:w-1 before:rounded-r-full before:bg-primary"
-          : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground",
+          ? "bg-primary/10 text-primary font-semibold"
+          : "text-sidebar-foreground/75 hover:bg-secondary/75 hover:text-sidebar-foreground",
         className
       )}
       {...props}
@@ -110,7 +107,7 @@ export function SidebarMenuBadge({
     <span
       data-slot="sidebar-menu-badge"
       className={cn(
-        "ml-auto flex h-4.5 min-w-4.5 items-center justify-center rounded-md px-1 text-[10.5px] font-medium tabular-nums text-muted-foreground",
+        "ml-auto flex h-4.5 min-w-5 items-center justify-center rounded-full bg-secondary/80 px-1.5 text-[10.5px] font-medium tabular-nums text-muted-foreground",
         className
       )}
       {...props}

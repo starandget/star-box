@@ -8,7 +8,6 @@ import {
   LayoutGrid,
   Moon,
   Package,
-  Rocket,
   Server,
   Settings,
   SlidersHorizontal,
@@ -66,23 +65,9 @@ interface NavGroupConfig {
 
 const NAV_GROUPS: NavGroupConfig[] = [
   {
-    id: "env",
-    label: "装机准备",
-    items: [{ id: "env", label: "本机环境", icon: Cpu }],
-  },
-  {
-    id: "lan",
-    label: "局域网",
-    items: [
-      { id: "proxy", label: "下载加速", icon: Wifi },
-      { id: "lan_server", label: "文件共享", icon: Server },
-    ],
-  },
-  {
     id: "apps",
     label: "软件中心",
     items: [
-      { id: "starter", label: "新机启航", icon: Rocket },
       { id: "discover", label: "发现应用", icon: Compass },
       { id: "apps", label: "已装应用", icon: Package },
       { id: "queue", label: "任务队列", icon: Download },
@@ -90,18 +75,19 @@ const NAV_GROUPS: NavGroupConfig[] = [
   },
   {
     id: "tools",
-    label: "桌面",
-    items: [{ id: "dock", label: "Dock 整理", icon: LayoutGrid }],
-  },
-  {
-    id: "accounts",
-    label: "账号",
-    items: [{ id: "google_accounts", label: "Google 账号", icon: KeyRound }],
+    label: "效率工具",
+    items: [
+      { id: "google_accounts", label: "Google 账号", icon: KeyRound },
+      { id: "dock", label: "Dock 整理", icon: LayoutGrid },
+      { id: "proxy", label: "下载加速", icon: Wifi },
+      { id: "lan_server", label: "文件共享", icon: Server },
+    ],
   },
   {
     id: "system",
-    label: "系统",
+    label: "系统与环境",
     items: [
+      { id: "env", label: "本机环境", icon: Cpu },
       { id: "tweaks", label: "快捷调优", icon: SlidersHorizontal },
       { id: "settings", label: "偏好设置", icon: Settings },
     ],
@@ -144,8 +130,8 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Non-collapsible Inset Card Groups */}
-      <nav className="flex-1 space-y-1 overflow-y-auto py-1">
+      {/* Flat macOS-style Navigation Groups */}
+      <nav className="flex-1 space-y-2.5 overflow-y-auto py-2">
         {NAV_GROUPS.map((group) => (
           <SidebarGroup key={group.id}>
             <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
@@ -160,7 +146,12 @@ export function Sidebar({
                         isActive={active}
                         onClick={() => onSelectTab(item.id)}
                       >
-                        <Icon className="h-4 w-4 shrink-0" />
+                        <Icon
+                          className={cn(
+                            "h-4 w-4 shrink-0",
+                            active ? "text-primary" : "text-muted-foreground"
+                          )}
+                        />
                         <span className="flex-1 text-left">{item.label}</span>
                         {item.id === "proxy" &&
                           proxyConfig?.enabled &&

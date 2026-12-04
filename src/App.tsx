@@ -17,7 +17,6 @@ import { ProxyPage } from "./pages/ProxyPage";
 import { QueuePage } from "./pages/QueuePage";
 import { QuickTweaksPage } from "./pages/QuickTweaksPage";
 import { SettingsPage } from "./pages/SettingsPage";
-import { StarterPackPage } from "./pages/StarterPackPage";
 import type {
   AppItem,
   EnvLogEvent,
@@ -714,17 +713,6 @@ export default function App() {
             />
           )}
 
-          {activeTab === "starter" && (
-            <StarterPackPage
-              env={env}
-              tasks={tasks}
-              scanVersion={scanVersion}
-              onInstallApps={(items) => enqueueAndRun(items, "install")}
-              onAddAppsBatch={handleAddAppsBatch}
-              onGoEnv={() => setActiveTab("env")}
-            />
-          )}
-
           {activeTab === "discover" && (
           <DiscoverPage
             mode={discoverMode}
@@ -732,6 +720,8 @@ export default function App() {
             groups={profile?.groups || []}
             existingApps={profile?.apps || []}
             scanVersion={scanVersion}
+            env={env}
+            tasks={tasks}
             onAddToList={handleAddToList}
             onAddAppsBatch={handleAddAppsBatch}
             onInstallApps={(items) => enqueueAndRun(items, "install")}
@@ -739,6 +729,7 @@ export default function App() {
               handleAddToList(item);
               enqueueAndRun([item], "install");
             }}
+            onGoEnv={() => setActiveTab("env")}
           />
         )}
 
@@ -789,13 +780,6 @@ export default function App() {
 
         {activeTab === "google_accounts" && (
           <GoogleAccountsPage
-            proxyConfig={proxyConfig}
-            profile={profile}
-            onProfileUpdated={(next) => {
-              setProfile(next);
-              refreshScan(next.apps);
-            }}
-            onGoProxy={() => setActiveTab("proxy")}
             showToast={showToast}
             onSummaryChange={(accCount, unreadCount) => {
               setGoogleAccountCount(accCount);

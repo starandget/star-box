@@ -156,6 +156,8 @@ pub fn run() {
             tweaks::set_mac_tweak,
             tweaks::open_system_pane,
             google::list_google_accounts,
+            google::sync_google_accounts_from_chrome,
+            google::reorder_google_accounts,
             google::save_google_account,
             google::delete_google_account,
             google::scan_chrome_profiles,

@@ -186,7 +186,6 @@ export type NavTab =
   | "env"
   | "proxy"
   | "lan_server"
-  | "starter"
   | "discover"
   | "apps"
   | "dock"

@@ -25,6 +25,7 @@ import type {
 } from "@/types";
 
 interface StarterPackPageProps {
+  embedded?: boolean;
   env: EnvStatus | null;
   tasks: InstallTask[];
   scanVersion: number;
@@ -50,6 +51,7 @@ function toAppItem(f: FeaturedApp): AppItem {
 }
 
 export function StarterPackPage({
+  embedded = false,
   env,
   tasks,
   scanVersion,
@@ -209,96 +211,84 @@ export function StarterPackPage({
   const progressPct =
     totalCount > 0 ? Math.round((installedCount / totalCount) * 100) : 0;
 
-  return (
-    <div className="flex h-full flex-col">
-      {/* Top Bar */}
-      <header className="flex h-13 shrink-0 items-center justify-between gap-4 border-b border-border bg-card/80 px-5 backdrop-blur-md">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <h2 className="shrink-0 text-base font-semibold tracking-tight">
-            新机启航
-          </h2>
-          <span className="hidden sm:inline-block truncate text-xs text-muted-foreground">
-            初始装机清单 · 一键批量安装
-          </span>
-          <span className="rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-medium text-primary tabular-nums">
-            {installedCount} / {totalCount}
-          </span>
-        </div>
+  const actionButtons = (
+    <div className="flex shrink-0 flex-wrap items-center gap-2">
+      <Button
+        size="sm"
+        variant="ghost"
+        className="h-8 text-xs"
+        disabled={scanning}
+        onClick={runScan}
+      >
+        <RefreshCw className={cn("h-3.5 w-3.5", scanning && "animate-spin")} />
+        {scanning ? "检测中..." : "重新检测"}
+      </Button>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <Button
-            size="sm"
-            variant="ghost"
-            className="h-8 text-xs"
-            disabled={scanning}
-            onClick={runScan}
-          >
-            <RefreshCw className={cn("h-3.5 w-3.5", scanning && "animate-spin")} />
-            重新检测
-          </Button>
+      {selectableMissingApps.length > 0 && (
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-8 text-xs"
+          onClick={handleToggleAllMissing}
+        >
+          {allMissingSelected ? "取消全选" : "全选未装"}
+        </Button>
+      )}
 
-          {selectableMissingApps.length > 0 && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-8 text-xs"
-              onClick={handleToggleAllMissing}
-            >
-              {allMissingSelected ? "取消全选" : "全选未装"}
-            </Button>
-          )}
+      <Button
+        size="sm"
+        className="h-8 text-xs"
+        disabled={selectedItems.length === 0}
+        onClick={handleBatchInstall}
+      >
+        <Rocket className="h-3.5 w-3.5" />
+        {selectedItems.length > 0
+          ? `一键装机 (${selectedItems.length})`
+          : missingApps.length === 0
+          ? "已全部就绪"
+          : "请先勾选软件"}
+      </Button>
+    </div>
+  );
 
-          <Button
-            size="sm"
-            className="h-8 text-xs"
-            disabled={selectedItems.length === 0}
-            onClick={handleBatchInstall}
-          >
-            <Rocket className="h-3.5 w-3.5" />
-            {selectedItems.length > 0
-              ? `一键装机 (${selectedItems.length})`
-              : missingApps.length === 0
-              ? "已全部就绪"
-              : "请先勾选软件"}
-          </Button>
-        </div>
-      </header>
-
-      {/* Main Scroll Canvas */}
-      <div className="flex-1 overflow-y-auto px-6 py-5">
-        <div className="mx-auto max-w-6xl space-y-6">
-          {/* Progress Banner */}
-          <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-2xs space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                {missingApps.length === 0 && !scanning ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                ) : (
-                  <Rocket className="h-4 w-4 text-primary" />
-                )}
-                <span className="text-sm font-semibold text-foreground">
-                  {missingApps.length === 0 && !scanning
-                    ? "初始装机清单已全部就绪"
-                    : `装机进度 ${progressPct}%`}
-                </span>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  已装 {installedCount} · 待装 {missingApps.length}
-                  {selectedItems.length > 0
-                    ? ` · 已选 ${selectedItems.length}`
-                    : ""}
-                </span>
-              </div>
-
-              {scanning && (
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Spinner className="h-3 w-3" />
-                  正在检测本机安装状态...
-                </span>
-              )}
-            </div>
-
-            <Progress value={progressPct} className="h-1.5" />
+  const mainContent = (
+    <div className="mx-auto max-w-6xl space-y-6">
+      {/* Progress Banner */}
+      <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-2xs space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {missingApps.length === 0 && !scanning ? (
+              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            ) : (
+              <Rocket className="h-4 w-4 text-primary" />
+            )}
+            <span className="text-sm font-semibold text-foreground">
+              {missingApps.length === 0 && !scanning
+                ? "初始装机清单已全部就绪"
+                : `装机进度 ${progressPct}%`}
+            </span>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              已装 {installedCount} · 待装 {missingApps.length}
+              {selectedItems.length > 0
+                ? ` · 已选 ${selectedItems.length}`
+                : ""}
+            </span>
           </div>
+
+          {embedded ? (
+            actionButtons
+          ) : (
+            scanning && (
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Spinner className="h-3 w-3" />
+                正在检测本机安装状态...
+              </span>
+            )
+          )}
+        </div>
+
+        <Progress value={progressPct} className="h-1.5" />
+      </div>
 
           {/* Brew Prerequisite Alert */}
           {env && !env.brew_installed && (
@@ -488,8 +478,34 @@ export function StarterPackPage({
               </section>
             );
           })}
+    </div>
+  );
+
+  if (embedded) {
+    return mainContent;
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      {/* Top Bar */}
+      <header className="flex h-13 shrink-0 items-center justify-between gap-4 border-b border-border bg-card/80 px-5 backdrop-blur-md">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <h2 className="shrink-0 text-base font-semibold tracking-tight">
+            新机启航
+          </h2>
+          <span className="hidden sm:inline-block truncate text-xs text-muted-foreground">
+            初始装机清单 · 一键批量安装
+          </span>
+          <span className="rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-medium text-primary tabular-nums">
+            {installedCount} / {totalCount}
+          </span>
         </div>
-      </div>
+
+        {actionButtons}
+      </header>
+
+      {/* Main Scroll Canvas */}
+      <div className="flex-1 overflow-y-auto px-6 py-5">{mainContent}</div>
     </div>
   );
 }

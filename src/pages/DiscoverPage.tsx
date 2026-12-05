@@ -242,7 +242,7 @@ export function DiscoverPage({
   return (
     <div className="flex h-full flex-col">
       {/* Clean single top bar: Title | Centered Source Switcher | Search */}
-      <header className="grid h-13 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border bg-card/80 px-5 backdrop-blur-md">
+      <header className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border/80 bg-card/85 px-6 backdrop-blur-md">
         <h2 className="shrink-0 justify-self-start text-base font-semibold tracking-tight">
           发现应用
         </h2>

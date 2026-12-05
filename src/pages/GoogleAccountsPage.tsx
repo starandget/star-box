@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
+  AlertTriangle,
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
@@ -29,7 +30,7 @@ import {
   GOOGLE_BUILTIN_SERVICES,
   GoogleServiceIcon,
 } from "@/components/GoogleServiceIcons";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -180,6 +181,7 @@ export function GoogleAccountsPage({
   const [loadingAccounts, setLoadingAccounts] = useState(true);
   const [chromeProfiles, setChromeProfiles] = useState<ChromeProfileInfo[]>([]);
   const [scanningChrome, setScanningChrome] = useState(false);
+  const [chromePermError, setChromePermError] = useState<string | null>(null);
 
   const [totpMap, setTotpMap] = useState<Record<string, TotpCodeView>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -222,14 +224,26 @@ export function GoogleAccountsPage({
     async (syncChrome = true) => {
       setLoadingAccounts(true);
       try {
+        let permErr: string | null = null;
         const [accs, profiles] = await Promise.all([
           syncChrome
-            ? api
-                .syncGoogleAccountsFromChrome()
-                .catch(() => api.listGoogleAccounts())
+            ? api.syncGoogleAccountsFromChrome().catch((err) => {
+                const msg = String(err);
+                if (/operation not permitted|os error 1/i.test(msg)) {
+                  permErr = msg;
+                }
+                return api.listGoogleAccounts();
+              })
             : api.listGoogleAccounts(),
-          api.scanChromeProfiles().catch(() => []),
+          api.scanChromeProfiles().catch((err) => {
+            const msg = String(err);
+            if (/operation not permitted|os error 1/i.test(msg)) {
+              permErr = msg;
+            }
+            return [] as ChromeProfileInfo[];
+          }),
         ]);
+        setChromePermError(permErr);
         setAccounts(accs);
         setChromeProfiles(profiles);
         if (accs.some((a) => a.has_totp)) {
@@ -316,6 +330,7 @@ export function GoogleAccountsPage({
         api.syncGoogleAccountsFromChrome().catch(() => null),
         api.scanChromeProfiles(),
       ]);
+      setChromePermError(null);
       if (accs) {
         setAccounts(accs);
       }
@@ -327,7 +342,11 @@ export function GoogleAccountsPage({
             : "未检测到本地 Chrome 个人资料",
       });
     } catch (e) {
-      showToast({ title: "扫描 Chrome 失败", description: String(e) });
+      const msg = String(e);
+      if (/operation not permitted|os error 1/i.test(msg)) {
+        setChromePermError(msg);
+      }
+      showToast({ title: "扫描 Chrome 失败", description: msg });
     } finally {
       setScanningChrome(false);
     }
@@ -604,21 +623,21 @@ export function GoogleAccountsPage({
 
   return (
     <div className="flex h-full flex-col">
-      {/* Header */}
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-7 py-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-xl font-bold tracking-tight">Google 账号中心</h2>
-            <Badge variant="secondary" className="text-[11px]">
-              {accounts.length} 个账号
-            </Badge>
-          </div>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+      {/* Unified Frosted Top Bar */}
+      <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border/80 bg-card/85 px-6 backdrop-blur-md">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <h2 className="shrink-0 text-base font-semibold tracking-tight">
+            Google 账号中心
+          </h2>
+          <span className="rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-medium tabular-nums text-primary">
+            {accounts.length}
+          </span>
+          <span className="hidden truncate text-xs text-muted-foreground lg:inline">
             Chrome 多账号工作区 · 本地钥匙串 2FA · 快捷服务直达
-          </p>
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Button
             size="sm"
             variant="outline"
@@ -640,8 +659,30 @@ export function GoogleAccountsPage({
       </header>
 
       {/* Main Scroll Content */}
-      <div className="flex-1 overflow-y-auto px-7 py-5">
+      <div className="flex-1 overflow-y-auto px-6 py-5">
         <div className="mx-auto max-w-5xl space-y-5">
+          {/* macOS Full Disk Access Guidance */}
+          {chromePermError && (
+            <Alert variant="warning">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="flex flex-1 flex-wrap items-center justify-between gap-3">
+                <div>
+                  <AlertTitle>需要授予 Star Box「完全磁盘访问权限」</AlertTitle>
+                  <AlertDescription>
+                    macOS 拦截了读取 Chrome 资料目录（更新签名后需重新勾选）。请前往「系统设置 → 隐私与安全性 → 完全磁盘访问权限」，移除旧条目并重新添加 Star Box 后重启应用。
+                  </AlertDescription>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="shrink-0 bg-card"
+                  onClick={() => void api.openSystemPane("full_disk_access")}
+                >
+                  去系统设置授权
+                </Button>
+              </div>
+            </Alert>
+          )}
           {/* Newly discovered Chrome profiles banner */}
           {unimportedProfiles.length > 0 && (
             <Card className="border-blue-500/25 bg-blue-500/[0.04]">

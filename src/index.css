@@ -3,7 +3,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #f6f7f9;
+  --background: #f5f6f8;
   --foreground: oklch(0.141 0.005 285.823);
   --card: #ffffff;
   --card-foreground: oklch(0.141 0.005 285.823);
@@ -18,18 +18,18 @@
   --accent: #e8ebf0;
   --accent-foreground: oklch(0.21 0.006 285.885);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: #e5e7eb;
+  --destructive-foreground: #ffffff;
+  --border: #e6e8ee;
   --input: #dfe2e8;
   --ring: #2563eb;
   --sidebar: #ffffff;
   --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-border: #e5e7eb;
+  --sidebar-border: #e6e8ee;
   --radius: 0.625rem;
 }
 
 .warm {
-  --background: #faf9f5;
+  --background: #f9f7f2;
   --foreground: #141413;
   --card: #fffefa;
   --card-foreground: #141413;
@@ -45,16 +45,16 @@
   --accent-foreground: #141413;
   --destructive: #c94a38;
   --destructive-foreground: #ffffff;
-  --border: #e5e2d7;
+  --border: #e5e1d6;
   --input: #dfdccc;
   --ring: #d97757;
   --sidebar: #f5f4ed;
   --sidebar-foreground: #141413;
-  --sidebar-border: #e5e2d7;
+  --sidebar-border: #e5e1d6;
 }
 
 .dark {
-  --background: #121215;
+  --background: #111114;
   --foreground: oklch(0.985 0 0);
   --card: #1a1a1f;
   --card-foreground: oklch(0.985 0 0);
@@ -68,9 +68,9 @@
   --muted-foreground: oklch(0.705 0.015 286.067);
   --accent: #27272f;
   --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.65 0.21 25.331);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: #2b2b33;
+  --destructive: #e05252;
+  --destructive-foreground: #ffffff;
+  --border: #26262e;
   --input: #2b2b33;
   --ring: #3b82f6;
   --sidebar: #16161a;
@@ -146,4 +146,34 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(128, 128, 128, 0.45);
+}
+
+@keyframes sb-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sb-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-sb-fade-up {
+  animation: sb-fade-up 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-sb-scale-in {
+  animation: sb-scale-in 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

@@ -657,7 +657,7 @@ export function DockPage({ localApps }: DockPageProps) {
   return (
     <div className="flex h-full flex-col">
       {/* Top Bar */}
-      <header className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-5">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-card/85 px-6 backdrop-blur-md">
         <h2 className="shrink-0 text-base font-semibold tracking-tight">
           Dock 整理
         </h2>

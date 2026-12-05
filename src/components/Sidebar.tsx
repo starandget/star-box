@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   Moon,
   Package,
+  Search,
   Server,
   Settings,
   SlidersHorizontal,
@@ -55,6 +56,8 @@ interface SidebarProps {
   googleUnreadCount?: number;
   theme: ThemeMode;
   onChangeTheme: (theme: ThemeMode) => void;
+  onOpenCommandPalette?: () => void;
+  currentVersion?: string;
 }
 
 interface NavGroupConfig {
@@ -109,26 +112,52 @@ export function Sidebar({
   googleUnreadCount = 0,
   theme,
   onChangeTheme,
+  onOpenCommandPalette,
+  currentVersion,
 }: SidebarProps) {
   return (
-    <aside className="flex h-full w-56 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground select-none">
+    <aside className="flex h-full w-[228px] shrink-0 flex-col border-r border-sidebar-border/90 bg-sidebar text-sidebar-foreground select-none">
       {/* Brand */}
-      <div className="flex items-center gap-3 px-4 pt-4 pb-3">
+      <div className="flex items-center gap-2.5 px-4 pt-4 pb-2.5">
         <img
           src="/app-icon.png"
           alt="Star Box"
           draggable={false}
-          className="h-9 w-9 shrink-0 rounded-xl object-contain"
+          className="h-9 w-9 shrink-0 rounded-xl object-contain shadow-2xs"
         />
-        <div className="min-w-0">
-          <h1 className="truncate text-sm font-semibold tracking-tight">
-            Star Box
-          </h1>
-          <p className="truncate text-xs text-muted-foreground">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <h1 className="truncate text-sm font-semibold tracking-tight">
+              Star Box
+            </h1>
+            <span className="rounded-md bg-secondary/90 px-1.5 py-0.2 font-mono text-[10px] font-medium text-muted-foreground">
+              v{currentVersion || "0.0.11"}
+            </span>
+          </div>
+          <p className="truncate text-[11px] text-muted-foreground">
             macOS 软件中心
           </p>
         </div>
       </div>
+
+      {/* Global Command Palette Trigger */}
+      {onOpenCommandPalette && (
+        <div className="px-3 pb-2">
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            className="flex w-full items-center justify-between rounded-xl border border-border/80 bg-muted/45 px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-border hover:bg-muted/80 hover:text-foreground cursor-pointer"
+          >
+            <span className="flex items-center gap-1.5">
+              <Search className="h-3.5 w-3.5" />
+              <span>快速跳转...</span>
+            </span>
+            <kbd className="rounded border border-border/80 bg-card px-1.5 py-0.2 font-mono text-[10px] text-muted-foreground">
+              ⌘K
+            </kbd>
+          </button>
+        </div>
+      )}
 
       {/* Flat macOS-style Navigation Groups */}
       <nav className="flex-1 space-y-2.5 overflow-y-auto py-2">

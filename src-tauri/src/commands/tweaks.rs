@@ -191,6 +191,7 @@ pub async fn open_system_pane(pane: String) -> Result<(), String> {
         "keyboard" => "x-apple.systempreferences:com.apple.Keyboard-Settings.extension",
         "displays" => "x-apple.systempreferences:com.apple.Displays-Settings.extension",
         "privacy" => "x-apple.systempreferences:com.apple.preference.security",
+        "full_disk_access" => "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles",
         "login_items" => "x-apple.systempreferences:com.apple.LoginItems-Settings.extension",
         "network" => "x-apple.systempreferences:com.apple.Network-Settings.extension",
         "sound" => "x-apple.systempreferences:com.apple.Sound-Settings.extension",

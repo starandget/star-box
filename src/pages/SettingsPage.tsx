@@ -287,7 +287,7 @@ export function SettingsPage({
   return (
     <div className="flex h-full flex-col">
       {/* Top Bar with Centered Category Switcher */}
-      <header className="relative flex h-13 shrink-0 items-center justify-between border-b border-border bg-card px-5">
+      <header className="relative flex h-14 shrink-0 items-center justify-between border-b border-border/80 bg-card/85 px-6 backdrop-blur-md">
         <h2 className="text-base font-semibold tracking-tight">偏好设置</h2>
 
         <div className="absolute left-1/2 -translate-x-1/2 inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5">

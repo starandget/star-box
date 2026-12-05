@@ -2,15 +2,14 @@ import {
   Activity,
   CheckCircle2,
   ExternalLink,
-  Minus,
   Square,
+  X,
   XCircle,
 } from "lucide-react";
 import { api } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
-import { cn } from "@/lib/utils";
 import type { InstallTask } from "@/types";
 
 export type RightPanelId = "activity" | null;
@@ -25,6 +24,9 @@ interface RightToolRailProps {
   onGoQueue: () => void;
 }
 
+/**
+ * Floating slide-over Live Activity Drawer anchored above the bottom status bar.
+ */
 export function RightToolRail({
   activePanel,
   onChangePanel,
@@ -34,58 +36,68 @@ export function RightToolRail({
   onCancelAllTasks,
   onGoQueue,
 }: RightToolRailProps) {
-  const toggle = (id: Exclude<RightPanelId, null>) => {
-    onChangePanel(activePanel === id ? null : id);
-  };
+  if (!activePanel) return null;
 
   return (
-    <div className="flex h-full shrink-0 select-none">
-      {/* Expandable Side Panel */}
-      {activePanel && (
-        <aside className="flex h-full w-[268px] shrink-0 flex-col border-l border-border bg-card">
-          <div className="flex h-10 shrink-0 items-center justify-between border-b border-border px-3">
+    <div
+      className="fixed inset-x-0 top-0 bottom-8 z-40 flex justify-end bg-black/15 backdrop-blur-[1px]"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onChangePanel(null);
+      }}
+    >
+      <aside className="animate-sb-scale-in flex h-full w-[330px] shrink-0 flex-col border-l border-border/80 bg-card/95 shadow-2xl backdrop-blur-md select-none">
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-border/80 px-4">
+          <div className="flex items-center gap-2">
+            <Activity className="h-4 w-4 text-primary" />
             <span className="text-xs font-semibold text-foreground">
               实时任务
             </span>
-            <div className="flex items-center gap-1">
-              {activeTaskCount > 0 && (
-                <button
-                  type="button"
-                  onClick={onCancelAllTasks}
-                  className="rounded px-1.5 py-0.5 text-[10px] font-medium text-destructive hover:bg-destructive/10 cursor-pointer"
-                >
-                  全部终止
-                </button>
-              )}
+            {activeTaskCount > 0 && (
+              <span className="rounded-full bg-primary/12 px-1.5 py-0.2 text-[10px] font-medium tabular-nums text-primary">
+                {activeTaskCount}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-1">
+            {activeTaskCount > 0 && (
               <button
                 type="button"
-                onClick={() => onChangePanel(null)}
-                title="收起"
-                className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+                onClick={onCancelAllTasks}
+                className="rounded-md px-2 py-1 text-[10.5px] font-medium text-destructive hover:bg-destructive/10 cursor-pointer"
               >
-                <Minus className="h-3.5 w-3.5" />
+                全部终止
               </button>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={() => onChangePanel(null)}
+              title="关闭"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
           </div>
+        </div>
 
-          {activePanel === "activity" && (
-            <div className="flex flex-1 flex-col overflow-hidden">
-              <div className="flex-1 space-y-2 overflow-y-auto p-2.5">
-                {tasks.length === 0 ? (
-                  <div className="py-14 text-center text-xs text-muted-foreground">
-                    当前没有运行中的任务
-                  </div>
-                ) : (
-                  tasks.slice(0, 12).map((t) => {
-                    const fallbackUrl =
-                      t.app.website?.trim() ||
-                      (t.app.github_repo?.trim()
-                        ? `https://github.com/${t.app.github_repo.trim().replace(/^\/+|\/+$/g, "")}/releases`
-                        : null);
-                    return (
+        {activePanel === "activity" && (
+          <div className="flex flex-1 flex-col overflow-hidden">
+            <div className="flex-1 space-y-2.5 overflow-y-auto p-3">
+              {tasks.length === 0 ? (
+                <div className="flex flex-col items-center justify-center gap-2 py-16 text-center text-xs text-muted-foreground">
+                  <Activity className="h-6 w-6 opacity-35" />
+                  <span>当前没有运行中的任务</span>
+                </div>
+              ) : (
+                tasks.slice(0, 15).map((t) => {
+                  const fallbackUrl =
+                    t.app.website?.trim() ||
+                    (t.app.github_repo?.trim()
+                      ? `https://github.com/${t.app.github_repo.trim().replace(/^\/+|\/+$/g, "")}/releases`
+                      : null);
+                  return (
                     <div
                       key={t.task_id}
-                      className="space-y-1.5 rounded-lg border border-border/80 bg-muted/30 p-2.5"
+                      className="space-y-1.5 rounded-xl border border-border/80 bg-muted/30 p-3"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-1.5">
@@ -111,17 +123,19 @@ export function RightToolRail({
                             终止
                           </button>
                         )}
-                        {t.status === "error" && fallbackUrl && t.stage !== "cancelled" && (
-                          <button
-                            type="button"
-                            onClick={() => api.openExternal(fallbackUrl)}
-                            title={fallbackUrl}
-                            className="flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/12 cursor-pointer"
-                          >
-                            <ExternalLink className="h-2.5 w-2.5" />
-                            官网
-                          </button>
-                        )}
+                        {t.status === "error" &&
+                          fallbackUrl &&
+                          t.stage !== "cancelled" && (
+                            <button
+                              type="button"
+                              onClick={() => api.openExternal(fallbackUrl)}
+                              title={fallbackUrl}
+                              className="flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/12 cursor-pointer"
+                            >
+                              <ExternalLink className="h-2.5 w-2.5" />
+                              官网
+                            </button>
+                          )}
                       </div>
                       <div className="truncate font-mono text-[10.5px] text-muted-foreground">
                         {t.logs[t.logs.length - 1] || "等待中..."}
@@ -139,47 +153,21 @@ export function RightToolRail({
                       />
                     </div>
                   );
-                  })
-                )}
-              </div>
-              <div className="border-t border-border p-2">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-7 w-full text-xs"
-                  onClick={onGoQueue}
-                >
-                  打开完整任务队列
-                </Button>
-              </div>
+                })
+              )}
             </div>
-          )}
-        </aside>
-      )}
-
-      {/* Right Tool Rail Strip */}
-      <aside className="flex h-full w-10 shrink-0 flex-col items-center justify-between border-l border-sidebar-border bg-sidebar py-2.5">
-        <div className="flex flex-col items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => toggle("activity")}
-            title="实时任务"
-            className={cn(
-              "relative flex h-7.5 w-7.5 items-center justify-center rounded-lg transition-colors cursor-pointer",
-              activePanel === "activity"
-                ? "bg-primary/14 text-primary"
-                : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-            )}
-          >
-            <Activity className="h-4 w-4" />
-            {activeTaskCount > 0 && (
-              <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-primary" />
-            )}
-          </button>
-        </div>
-
-        {/* Reserved bottom area for future edge widgets */}
-        <div />
+            <div className="border-t border-border/80 p-2.5">
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 w-full text-xs"
+                onClick={onGoQueue}
+              >
+                打开完整任务队列
+              </Button>
+            </div>
+          </div>
+        )}
       </aside>
     </div>
   );

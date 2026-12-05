@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { X } from "lucide-react";
 import { api } from "./api";
+import { CommandPalette } from "./components/CommandPalette";
 import { RightToolRail, type RightPanelId } from "./components/RightToolRail";
 import { Sidebar } from "./components/Sidebar";
 import { StatusBar } from "./components/StatusBar";
@@ -74,6 +75,7 @@ export default function App() {
   const [installingBrew, setInstallingBrew] = useState(false);
   const [discoverMode, setDiscoverMode] = useState<DiscoverMode>("cn");
   const [rightPanel, setRightPanel] = useState<RightPanelId>(null);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [toast, setToast] = useState<ToastNotice | null>(null);
   const [googleAccountCount, setGoogleAccountCount] = useState(0);
   const [googleUnreadCount, setGoogleUnreadCount] = useState(0);
@@ -650,6 +652,17 @@ export default function App() {
     }
   }, [selfUpdating, showToast, updateInfo]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const activeTaskCount = useMemo(
     () =>
       tasks.filter((t) => t.status === "queued" || t.status === "running").length,
@@ -683,6 +696,8 @@ export default function App() {
           googleUnreadCount={googleUnreadCount}
           theme={theme}
           onChangeTheme={setTheme}
+          onOpenCommandPalette={() => setCommandOpen(true)}
+          currentVersion={updateInfo?.current_version}
         />
 
         <main className="min-w-0 flex-1 overflow-hidden bg-background">
@@ -841,12 +856,27 @@ export default function App() {
         installedCount={installedCount}
         totalAppsCount={installableCount}
         onSelectTab={setActiveTab}
+        onOpenActivity={() =>
+          setRightPanel((prev) => (prev === "activity" ? null : "activity"))
+        }
+      />
+
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        onSelectDiscoverMode={setDiscoverMode}
+        theme={theme}
+        onChangeTheme={setTheme}
+        onRefreshScan={() => void refreshScan()}
         onOpenActivity={() => setRightPanel("activity")}
+        onOpenFullDiskAccess={() => void api.openSystemPane("full_disk_access")}
       />
 
       {/* Non-intrusive bottom-right Toast */}
       {toast && (
-        <div className="fixed right-12 bottom-9 z-50 flex max-w-sm items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-lg">
+        <div className="animate-sb-fade-up fixed right-5 bottom-10 z-50 flex max-w-sm items-center gap-3 rounded-2xl border border-border/90 bg-card/95 px-4 py-3 shadow-xl backdrop-blur-md">
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold text-foreground">
               {toast.title}

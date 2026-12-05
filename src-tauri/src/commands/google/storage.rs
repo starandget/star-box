@@ -365,18 +365,22 @@ pub fn sync_google_accounts_from_chrome_impl() -> Result<Vec<GoogleAccountView>,
     for rec in &mut accounts {
         let matched = chrome_profiles
             .iter()
-            .find(|cp| rec.chrome_profile_dir.as_deref() == Some(cp.profile_dir.as_str()))
+            .find(|cp| {
+                cp.email
+                    .as_deref()
+                    .map(|e| e.eq_ignore_ascii_case(&rec.email))
+                    .unwrap_or(false)
+            })
             .or_else(|| {
-                if rec.chrome_profile_dir.is_none() {
-                    chrome_profiles.iter().find(|cp| {
-                        cp.email
+                let dir = rec.chrome_profile_dir.as_deref()?;
+                chrome_profiles.iter().find(|cp| {
+                    cp.profile_dir == dir
+                        && cp
+                            .email
                             .as_deref()
                             .map(|e| e.eq_ignore_ascii_case(&rec.email))
-                            .unwrap_or(false)
-                    })
-                } else {
-                    None
-                }
+                            .unwrap_or(true)
+                })
             });
 
         let Some(cp) = matched else {

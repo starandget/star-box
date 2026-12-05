@@ -160,6 +160,18 @@ function formatTotpCode(code: string): string {
   return code;
 }
 
+function buildGoogleServiceUrl(baseUrl: string, email: string): string {
+  const trimmed = email.trim();
+  if (!trimmed) return baseUrl;
+  try {
+    const parsed = new URL(baseUrl);
+    parsed.searchParams.set("authuser", trimmed);
+    return parsed.toString();
+  } catch {
+    return baseUrl;
+  }
+}
+
 export function GoogleAccountsPage({
   showToast,
   onSummaryChange,
@@ -1046,7 +1058,7 @@ export function GoogleAccountsPage({
                                   onClick={() =>
                                     handleOpenService(
                                       acc.chrome_profile_dir,
-                                      svc.url
+                                      buildGoogleServiceUrl(svc.url, acc.email)
                                     )
                                   }
                                   aria-label={

@@ -184,6 +184,30 @@ fn find_chrome_binary() -> Option<PathBuf> {
     candidates.into_iter().find(|p| p.exists() && p.is_file())
 }
 
+fn is_chrome_running() -> bool {
+    Command::new("/usr/bin/pgrep")
+        .args(["-x", "Google Chrome"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
+}
+
+fn spawn_and_reap(cmd: &mut Command, err_prefix: &str) -> Result<(), String> {
+    let mut child = cmd
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| format!("{err_prefix}: {e}"))?;
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+    Ok(())
+}
+
 pub fn open_in_chrome_profile_impl(profile_dir: &str, url: &str) -> Result<(), String> {
     let dir = profile_dir.trim();
     if !is_safe_profile_dir(dir) {
@@ -196,24 +220,19 @@ pub fn open_in_chrome_profile_impl(profile_dir: &str, url: &str) -> Result<(), S
 
     let profile_arg = format!("--profile-directory={dir}");
 
-    if let Some(bin) = find_chrome_binary() {
-        Command::new(&bin)
-            .arg(&profile_arg)
-            .arg(target_url)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .map_err(|e| format!("启动 Google Chrome 失败: {e}"))?;
-        return Ok(());
+    if !is_chrome_running() {
+        let mut cmd = Command::new("/usr/bin/open");
+        cmd.args(["-a", "Google Chrome", "--args", &profile_arg, target_url]);
+        return spawn_and_reap(&mut cmd, "无法拉起 Google Chrome");
     }
 
-    Command::new("/usr/bin/open")
-        .args(["-na", "Google Chrome", "--args", &profile_arg, target_url])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-        .map_err(|e| format!("无法拉起 Google Chrome: {e}"))?;
-    Ok(())
+    if let Some(bin) = find_chrome_binary() {
+        let mut cmd = Command::new(&bin);
+        cmd.arg(&profile_arg).arg(target_url);
+        return spawn_and_reap(&mut cmd, "启动 Google Chrome 失败");
+    }
+
+    let mut cmd = Command::new("/usr/bin/open");
+    cmd.args(["-a", "Google Chrome", "--args", &profile_arg, target_url]);
+    spawn_and_reap(&mut cmd, "无法拉起 Google Chrome")
 }
